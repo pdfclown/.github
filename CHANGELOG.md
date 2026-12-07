@@ -1,3 +1,33 @@
+## v2.0.0 (2026-12-07)
+
+### BREAKING CHANGE
+
+- `pull-request` workflow added required `scopes` input
+
+### Feat
+
+- activate `reuse` profile (`build-nightly` workflow)
+- add `force` input to `build-nightly` workflow
+- add `reuse` python package
+- revamp workflows (Java setup and linting)
+
+### Fix
+
+- **deps**:
+  - bump actions/checkout from 6 to 7
+  - bump actions/setup-java from 5 to 6
+  - bump actions/setup-python from 6 to 7
+  - bump advanced-security/maven-dependency-submission-action
+  - bump advanced-security/maven-dependency-submission-action from 5 to 6
+- add required `scopes` input (`pull-request` workflow)
+- fix `actions/setup-java` parameters in `setup-java-publish` composite action
+- fix `setup-java-publish` composite action path references
+- fix `setup-java-publish` composite action path references/2
+
+### Refactor
+
+- remove redundant `pip` upgrade command (`setup-java-publish` action)
+
 ## v1.2.0 (2026-06-01)
 
 ### Feat
