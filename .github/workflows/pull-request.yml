@@ -7,7 +7,12 @@
 name: Pull Request
 
 on:
-  workflow_call
+  workflow_call:
+    inputs:
+      scopes:
+        description: 'Semantic PR scopes allowed'
+        required: true
+        type: string
 
 defaults:
   run:
@@ -40,11 +45,4 @@ jobs:
             test
           # Semantic PR scope MUST correspond to a commit scope defined in
           # <https://github.com/pdfclown/pdfclown-common/blob/main/docs/common/scm.md#commit-scopes>.
-          scopes: |
-            base
-            build
-            deps
-            deps-dev
-            parent
-            super
-            util
+          scopes: ${{ inputs.scopes }}
