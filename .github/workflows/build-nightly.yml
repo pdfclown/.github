@@ -53,28 +53,7 @@ jobs:
     runs-on: ubuntu-latest
 
     #
-    # NOTE
-    #
-    # The build is based on two JDKs:
-    #   - Tool JDK: from `.tool-versions` file
-    #   - Target JDK: from Maven POM
-    # Those JDKs are applied to three levels:
-    #   1. Maven execution: Tool JDK
-    #   2. Java compiler: Tool JDK (`build.jdk` system property is expected to be set the same as in
-    #      `.tool-versions` file)
-    #   3. Java source code: Target JDK
-    #
-    # |----------------------------------------------------------------------------------------------|
-    # |                       |           JDK             |                       |                  |
-    # |         Level         |---------------------------|    System property    |  MANIFEST entry  |
-    # |                       |  Tool JDK  |  Target JDK  |                       |                  |
-    # |----------------------------------------------------------------------------------------------|
-    # |  1. Maven execution   |      X     |              |  (none: default JDK)  |  Tool-Jdk-Spec   |
-    # |----------------------------------------------------------------------------------------------|
-    # |  2. Java compiler     |      X     |              |  (none: default JDK)  |  Build-Jdk-Spec  |
-    # |----------------------------------------------------------------------------------------------|
-    # |  3. Java source code  |            |       X      |  target.jdk           |  Java-Version    |
-    # |----------------------------------------------------------------------------------------------|
+    # See .github/actions/setup-java-publish for information on the toolchain configuration.
     #
 
     steps:

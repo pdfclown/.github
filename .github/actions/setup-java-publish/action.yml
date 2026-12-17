@@ -9,6 +9,30 @@
 # - Python packages:
 #   - reuse (specified herein)
 #
+# NOTE
+#
+# The toolchain is based on two JDKs:
+#   - Tool JDK: from `.tool-versions` file
+#   - Target JDK: from Maven POM
+# Those JDKs are meant to be applied to three levels:
+#   1. Maven execution: Tool JDK
+#   2. Java compiler: Tool JDK (`build.jdk` system property is expected to be set the same as in
+#      `.tool-versions` file -- in the future, as more sophisticated configurations are required,
+#      `build.jdk` will be independently defined, but currently it is ignored)
+#   3. Java source code: Target JDK
+#
+# |----------------------------------------------------------------------------------------------|
+# |                       |           JDK             |                       |                  |
+# |         Level         |---------------------------|    System property    |  MANIFEST entry  |
+# |                       |  Tool JDK  |  Target JDK  |                       |                  |
+# |----------------------------------------------------------------------------------------------|
+# |  1. Maven execution   |      X     |              |  (none: default JDK)  |  Tool-Jdk-Spec   |
+# |----------------------------------------------------------------------------------------------|
+# |  2. Java compiler     |      X     |              |  (none: default JDK)  |  Build-Jdk-Spec  |
+# |----------------------------------------------------------------------------------------------|
+# |  3. Java source code  |            |       X      |  target.jdk           |  Java-Version    |
+# |----------------------------------------------------------------------------------------------|
+#
 name: Set up the toolset for Java artifact publishing
 
 inputs:
