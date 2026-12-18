@@ -7,6 +7,31 @@
 # - contents: write
 # - security-events: write
 #
+#
+# NOTE
+#
+# The build is based on two JDKs:
+#   - Tool JDK: from `.tool-versions` file
+#   - Target JDK: from java matrix
+# Those JDKs are applied to three levels:
+#   1. Maven execution: Tool JDK
+#   2. Java compiler: Tool JDK, unless Target JDK is newer (Tool JDK represents the minimum
+#      requirement to run the toolchain on any environment (development or CI), so it is applied
+#      unless the source code requires a newer version)
+#   3. Java source code: Target JDK
+#
+# |----------------------------------------------------------------------------------------------|
+# |                       |           JDK             |                       |                  |
+# |         Level         |---------------------------|    System property    |  MANIFEST entry  |
+# |                       |  Tool JDK  |  Target JDK  |                       |                  |
+# |----------------------------------------------------------------------------------------------|
+# |  1. Maven execution   |      X     |              |  (none: default JDK)  |  Tool-Jdk-Spec   |
+# |----------------------------------------------------------------------------------------------|
+# |  2. Java compiler     |        (newer one)        |  build.jdk            |  Build-Jdk-Spec  |
+# |----------------------------------------------------------------------------------------------|
+# |  3. Java source code  |            |       X      |  target.jdk           |  Java-Version    |
+# |----------------------------------------------------------------------------------------------|
+#
 name: Build
 
 on:
@@ -32,32 +57,6 @@ jobs:
       fail-fast: false
     env:
       JAVA_DISTRO: 'temurin'
-
-    #
-    # NOTE
-    #
-    # The build is based on two JDKs:
-    #   - Tool JDK: from `.tool-versions` file
-    #   - Target JDK: from java matrix
-    # Those JDKs are applied to three levels:
-    #   1. Maven execution: Tool JDK
-    #   2. Java compiler: Tool JDK, unless Target JDK is newer (Tool JDK represents the minimum
-    #      requirement to run the toolchain on any environment (development or CI), so it is applied
-    #      unless the source code requires a newer version)
-    #   3. Java source code: Target JDK
-    #
-    # |----------------------------------------------------------------------------------------------|
-    # |                       |           JDK             |                       |                  |
-    # |         Level         |---------------------------|    System property    |  MANIFEST entry  |
-    # |                       |  Tool JDK  |  Target JDK  |                       |                  |
-    # |----------------------------------------------------------------------------------------------|
-    # |  1. Maven execution   |      X     |              |  (none: default JDK)  |  Tool-Jdk-Spec   |
-    # |----------------------------------------------------------------------------------------------|
-    # |  2. Java compiler     |        (newer one)        |  build.jdk            |  Build-Jdk-Spec  |
-    # |----------------------------------------------------------------------------------------------|
-    # |  3. Java source code  |            |       X      |  target.jdk           |  Java-Version    |
-    # |----------------------------------------------------------------------------------------------|
-    #
 
     steps:
       - name: Checkout
