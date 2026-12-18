@@ -1,0 +1,60 @@
+#
+# Reusable workflow which warms javadoc.io up after a release.
+#
+name: javadoc.io warm-up
+
+on:
+  workflow_call:
+    inputs:
+      release:
+        description: 'Release tag whose Javadoc must be warmed up on javadoc.io'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  warmup:
+    name: javadoc.io warm-up
+    runs-on: ubuntu-latest
+    env:
+      CI_TOOLS_PATH: '.ci-tools'
+      JAVA_DISTRO: 'temurin'
+
+    steps:
+      - name: Checkout release
+        # NOTE: Checks out the caller's repository at the specified release tag.
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.release }}
+
+      - name: Resolve Tool JDK
+        id: tool-versions
+        uses: marocchino/tool-versions-action@4219f2e6bfdb4cce482b78f71ad9663e64f4d247 # v2.0.0
+
+      - name: Set up Tool JDK
+        uses: actions/setup-java@v6
+        with:
+          java-version: ${{ steps.tool-versions.outputs.java }}
+          distribution: ${{ env.JAVA_DISTRO }}
+          cache: maven
+
+      - name: Checkout CI tools
+        # NOTE: Checks out this repository (pdfclown/.github) to a dedicated directory.
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: ${{ env.CI_TOOLS_PATH }}
+          persist-credentials: false
+
+      - name: Execute warm-up
+        run: |
+          ./mvnw -B -N -f "$CI_TOOLS_PATH/.github/conf/javadoc-warmup/pom.xml" \
+              org.codehaus.gmavenplus:gmavenplus-plugin:execute@warmup-javadoc \
+              -DwarmupProjectDir="$GITHUB_WORKSPACE"

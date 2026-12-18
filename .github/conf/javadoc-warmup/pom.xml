@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SPDX-FileCopyrightText: 2025-2026 Stefano Chizzolini and contributors
+
+  SPDX-License-Identifier: MIT
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>org.pdfclown</groupId>
+  <artifactId>javadoc-warmup</artifactId>
+  <version>1.0.0</version>
+  <packaging>pom</packaging>
+
+  <properties>
+    <!--
+      DEPENDENCY VERSIONS
+    -->
+    <groovy.version>6.0.1</groovy.version>
+    <htmlunit.version>5.10.0</htmlunit.version>
+
+    <!--
+      PLUGIN VERSIONS
+    -->
+    <gmavenplus-plugin.version>5.1.0</gmavenplus-plugin.version>
+  </properties>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.codehaus.gmavenplus</groupId>
+        <artifactId>gmavenplus-plugin</artifactId>
+        <version>${gmavenplus-plugin.version}</version>
+        <executions>
+          <execution>
+            <!--
+              This script ensures all the modules in the given project have their Javadoc available
+              on javadoc.io.
+
+              PARAMETERS:
+              - warmupProjectDir (REQUIRED): base directory of the project to warm up.
+            -->
+            <id>warmup-javadoc</id>
+            <goals>
+              <goal>execute</goal>
+            </goals>
+            <configuration>
+              <scripts>
+                <script><![CDATA[
+import groovy.xml.XmlSlurper
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.List
+import java.util.concurrent.CopyOnWriteArrayList
+import org.htmlunit.BrowserVersion
+import org.htmlunit.NicelyResynchronizingAjaxController
+import org.htmlunit.WebClient
+import org.htmlunit.WebRequest
+import org.htmlunit.WebResponse
+import org.htmlunit.util.WebConnectionWrapper
+
+def host = 'https://javadoc.io'
+long timeout = 10_000 // ms
+
+def log = log // Assigns binding to local variable for use in inner classes
+
+String warmupProjectDirValue = session.userProperties['warmupProjectDir']
+if (!warmupProjectDirValue)
+  throw new IllegalStateException("Property 'warmupProjectDir' REQUIRED")
+
+ProjectInfo projectInfo = retrieveProjectInfo(warmupProjectDirValue + '/pom.xml')
+
+log.info("Warming up the modules of ${projectInfo.coordinates()} at ${host}...")
+
+new WebClient(BrowserVersion.FIREFOX).withCloseable { client ->
+  client.options.cssEnabled = false
+  client.options.throwExceptionOnScriptError = false // Tolerates third-party script errors
+  client.options.timeout = timeout as int
+  client.ajaxController = new NicelyResynchronizingAjaxController()
+  client.alertHandler = { page, message -> log.info("Page alert: ${message}") }
+  client.confirmHandler = { page, message -> log.info("Confirming: ${message}"); true }
+
+  // Record every response from javadoc.io, so that we know each click got an answer!
+  def responses = new CopyOnWriteArrayList<WebResponse>()
+  new WebConnectionWrapper(client) {
+    @Override
+    WebResponse getResponse(WebRequest request) throws IOException {
+      def response = super.getResponse(request)
+      if (request.url.host == 'javadoc.io') {
+        log.info("${request.httpMethod} ${request.url} -> ${response.statusCode}")
+        responses << response
+      }
+      return response
+    }
+  }
+
+  def load = { url ->
+    def page = client.getPage(url)
+    client.waitForBackgroundJavaScript(10_000)
+    return page
+  }
+
+  def findButton = { page, String label ->
+    def button = page.getFirstByXPath("//button[contains(normalize-space(.), '${label}')]")
+    if (button == null) {
+      def found = page.getByXPath('//button').collect {
+        "[id=${it.getAttribute('id')}, text='${it.asNormalizedText()}', disabled=${it.disabled}]"
+      }
+      throw new IllegalStateException("Button '${label}' NOT FOUND (buttons on the page: ${found})")
+    }
+
+    return button
+  }
+
+  def clickAndAwait = { element ->
+    responses.clear()
+    element.click()
+    long deadline = System.currentTimeMillis() + timeout
+    while (responses.empty && System.currentTimeMillis() < deadline) {
+      client.waitForBackgroundJavaScript(500)
+      sleep(200)
+    }
+    if (responses.empty)
+      throw new IllegalStateException('NO RESPONSE received after click')
+
+    client.waitForBackgroundJavaScript(10_000)
+    def failed = responses.find { it.statusCode >= 400 }
+    if (failed)
+      throw new IllegalStateException("Request FAILED: HTTP ${failed.statusCode}")
+  }
+
+  projectInfo.modules().each { module ->
+    def url = "${host}/versions/${projectInfo.groupId()}/${module}"
+
+    log.info("> Warming up ${module} module at ${url}...")
+
+    // 1. Open the page!
+    def page = load(url)
+
+    // 2. Sync from Maven!
+    clickAndAwait(findButton(page, 'Sync from Maven'))
+
+    // 3. Refresh the page!
+    page = load(url)
+    if (page.asNormalizedText().contains('No versions in the database')) {
+      log.info("--> ${module} module NOT FOUND at ${url}")
+      return
+    }
+
+    // 4. Find the row of the requested version!
+    def row = page.getFirstByXPath("//table[.//th[normalize-space(.)='Version']]" +
+        "//tr[td[normalize-space(.)='${projectInfo.version()}']]")
+    if (row == null)
+      throw new IllegalStateException("Version ${projectInfo.version()} NOT FOUND in the Version " +
+          "table")
+
+    def rowText = row.asNormalizedText().replaceAll(/\s+/, ' ').trim()
+    def checkbox = row.getFirstByXPath(".//input[@type='checkbox']")
+    if (checkbox == null || checkbox.disabled) {
+      log.info("--> ${module} module ALREADY DONE (row: ${rowText})")
+      return
+    }
+
+    // Get the upload button before the checkbox click changes its label!
+    def uploadButton = findButton(page, 'Upload selected')
+
+    // 5. Request the upload!
+    if (!checkbox.checked) {
+      checkbox.click()
+    }
+    clickAndAwait(uploadButton)
+    log.info("--> ${module} module UPLOAD REQUESTED (row: ${rowText})")
+  }
+}
+
+record ProjectInfo(
+    String groupId,
+    String artifactId,
+    String version,
+    String packaging,
+    List<String> modules) {
+  String coordinates() { "${groupId()}:${artifactId()}:${version()}" }
+}
+
+/**
+ * Walks up from the POM's directory until a Maven wrapper script is found.
+ */
+static Path findWrapper(Path pom) {
+  for (Path dir = pom.toAbsolutePath().parent; dir != null; dir = dir.parent) {
+    Path candidate = dir.resolve('mvnw')
+    if (Files.isRegularFile(candidate))
+      return candidate
+  }
+  throw new IllegalStateException("mvnw NOT FOUND at or above ${pom}")
+}
+
+static ProjectInfo retrieveProjectInfo(String pomFile) {
+  Path pom = Path.of(pomFile).toAbsolutePath()
+  Path wrapper = findWrapper(pom)
+  def proc = new ProcessBuilder('sh', wrapper.toString(), '-q', '-N', '-f', pom.toString(),
+      'help:effective-pom', '-Doutput=/dev/stdout')
+      .directory(wrapper.parent.toFile())
+      .redirectErrorStream(true)
+      .start()
+  def output = proc.inputStream.text
+  if (proc.waitFor() != 0)
+    throw new IllegalStateException("Effective POM generation FAILED:\n${output}")
+
+  try {
+    def xml = new XmlSlurper(false, false).parseText(output)
+    new ProjectInfo(
+        xml.groupId.text(),
+        xml.artifactId.text(),
+        xml.version.text(),
+        xml.packaging.text(),
+        List.copyOf(xml.modules.module*.text()))
+  } catch (Exception ex) {
+    throw new IllegalStateException("Effective POM extraction FAILED:\n${ex.message}")
+  }
+}
+]]></script>
+              </scripts>
+            </configuration>
+          </execution>
+        </executions>
+        <dependencies>
+          <dependency>
+            <groupId>org.apache.groovy</groupId>
+            <artifactId>groovy</artifactId>
+            <version>${groovy.version}</version>
+          </dependency>
+          <dependency>
+            <groupId>org.apache.groovy</groupId>
+            <artifactId>groovy-xml</artifactId>
+            <version>${groovy.version}</version>
+          </dependency>
+          <dependency>
+            <groupId>org.htmlunit</groupId>
+            <artifactId>htmlunit</artifactId>
+            <version>${htmlunit.version}</version>
+          </dependency>
+        </dependencies>
+      </plugin>
+    </plugins>
+  </build>
+</project>
