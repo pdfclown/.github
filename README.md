@@ -6,6 +6,8 @@ pdfClown .github
 
 *Shared configuration for pdfClown.org projects*
 
+[![REUSE status](https://api.reuse.software/badge/github.com/pdfclown/.github)](https://api.reuse.software/info/github.com/pdfclown/.github)
+
 </div>
 
 ## Usage
@@ -16,6 +18,14 @@ This repository is for internal use by pdfClown.org projects only.
 
 - [Shared CI workflows](.github/workflows):
   - pdfclown-common 0.9.0
+
+## License
+
+This project is licensed under **[MIT License](LICENSE.txt)** (`MIT`).
+
+See [NOTICE](NOTICE.txt) for attributions.
+
+See [REUSE compliance report](https://api.reuse.software/info/github.com/pdfclown/.github) for detailed licensing and copyright information.
 
 ## Home
 

@@ -1,15 +1,14 @@
 version = 1
 
-# NOTE:
 #
-# - the files covered herein are specified in order of ascending licensing
-#   strength (from more permissive to more restrictive) to ensure stronger
-#   licenses win in case of overlapping path filters
+# NOTE: Annotation order matters: if the file sets matched by multiple
+# annotations overlap, the later annotation takes precedence.
+#
 
 # Configuration.
 [[annotations]]
-path = [".github/**", ".tool-versions",
-        "**/conf/**", "**/.gitignore", "**/*.config", "**/*.toml", "**/*.yaml", "**/*.yml"]
+path = [".tool-versions", "**/.gitignore",
+    "**/conf/**", "**/*.config", "**/*.toml", "**/*.yaml", "**/*.yml"]
 SPDX-FileCopyrightText = "2025-2026 Stefano Chizzolini and contributors"
 SPDX-License-Identifier = "MIT-0"
 
@@ -21,6 +20,12 @@ path = ["NOTICE.txt"]
 precedence = "override"
 SPDX-FileCopyrightText = "2025-2026 Stefano Chizzolini and contributors"
 SPDX-License-Identifier = "CC0-1.0"
+
+# Shared configuration.
+[[annotations]]
+path = [".github/**"]
+SPDX-FileCopyrightText = "2025-2026 Stefano Chizzolini and contributors"
+SPDX-License-Identifier = "MIT"
 
 # Documentation and media resources.
 [[annotations]]

@@ -1,0 +1,2 @@
+pdfClown .github <https://github.com/pdfclown/.github>
+Copyright 2025-2026 Stefano Chizzolini and contributors
