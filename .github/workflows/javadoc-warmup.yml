@@ -1,7 +1,7 @@
 #
 # Reusable workflow which warms javadoc.io up after a release.
 #
-name: javadoc.io warm-up
+name: Javadoc.io Warm-Up
 
 on:
   workflow_call:
