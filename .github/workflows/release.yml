@@ -52,7 +52,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up the publishing toolset
-        uses: pdfclown/.github/.github/actions/setup-java-publish@v2
+        uses: $/.github/actions/setup-java-publish
         with:
           gpg_signing_key: ${{ secrets.GPG_SIGNING_KEY }}
 
