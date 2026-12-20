@@ -1,6 +1,9 @@
 #
 # Reusable workflow which warms javadoc.io up after a release.
 #
+# Permissions REQUIRED:
+# - contents: read
+#
 name: Javadoc.io Warm-Up
 
 on:

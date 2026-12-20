@@ -1,7 +1,7 @@
 #
 # Reusable workflow which publishes a release version to Maven Central repository.
 #
-# Permissions required:
+# Permissions REQUIRED:
 # - contents: write
 #
 # Maintainers' post-activities:
@@ -27,6 +27,9 @@ on:
         description: 'Release branch start point (by default, main HEAD)'
         type: string
         required: false
+
+permissions:
+  contents: write
 
 defaults:
   run:

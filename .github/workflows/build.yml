@@ -3,7 +3,7 @@
 #
 # On success, its Dependency Snapshot is submitted.
 #
-# Permissions required:
+# Permissions REQUIRED:
 # - contents: write
 # - security-events: write
 #
@@ -42,6 +42,10 @@ on:
         type: string
         default: "[ '17', '21', '25' ]"
         required: false
+
+permissions:
+  contents: write
+  security-events: write
 
 defaults:
   run:
