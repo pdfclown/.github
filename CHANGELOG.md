@@ -17,8 +17,8 @@
   - bump actions/checkout from 6 to 7
   - bump actions/setup-java from 5 to 6
   - bump actions/setup-python from 6 to 7
-  - bump advanced-security/maven-dependency-submission-action
   - bump advanced-security/maven-dependency-submission-action from 5 to 6
+  - bump advanced-security/maven-dependency-submission-action
 - add required `scopes` input (`pull-request` workflow)
 - fix `actions/setup-java` parameters in `setup-java-publish` composite action
 - fix `setup-java-publish` composite action path references
