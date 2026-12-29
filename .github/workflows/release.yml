@@ -16,7 +16,7 @@ on:
   workflow_call:
     inputs:
       repo_title:
-        description: 'Repository name (e.g., pdfClown Common)'
+        description: 'Repository name (for example, pdfClown Common)'
         type: string
         required: true
       revision:
@@ -27,6 +27,11 @@ on:
         description: 'Release branch start point (by default, main HEAD)'
         type: string
         required: false
+      github_release:
+        description: "Whether to create a GitHub Release draft"
+        type: boolean
+        required: false
+        default: true
 
 permissions:
   contents: write
@@ -99,6 +104,7 @@ jobs:
         # NOTE: Generated notes are configured via `.github/release.yml`.
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        if: ${{ inputs.github_release }}
         run: |
           gh release create "$RELEASE_TAG" \
               --repo="$GITHUB_REPOSITORY" \
