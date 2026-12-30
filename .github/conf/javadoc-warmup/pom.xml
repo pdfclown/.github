@@ -152,9 +152,14 @@ new WebClient(BrowserVersion.FIREFOX).withCloseable { client ->
     // 4. Find the row of the requested version!
     def row = page.getFirstByXPath("//table[.//th[normalize-space(.)='Version']]" +
         "//tr[td[normalize-space(.)='${projectInfo.version()}']]")
-    if (row == null)
-      throw new IllegalStateException("Version ${projectInfo.version()} NOT FOUND in the Version " +
-          "table")
+    if (row == null) {
+      /*
+        NOTE: A version could be missing either because a module has stopped being published, or
+        because of an actual unhandled state (for example, changed table layout).
+       */
+       log.warn("Version ${projectInfo.version()} NOT FOUND in the Version table")
+       return
+    }
 
     def rowText = row.asNormalizedText().replaceAll(/\s+/, ' ').trim()
     def checkbox = row.getFirstByXPath(".//input[@type='checkbox']")
