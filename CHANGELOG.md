@@ -1,3 +1,26 @@
+## v2.1.0 (2026-12-30)
+
+### Feat
+
+- **javadoc-warmup**:
+  - show module progress counter in log
+- add `javadoc-warmup` workflow
+- add optional `github_release` input (`release` workflow)
+
+### Fix
+
+- **deps**:
+  - require pdfclown-common 0.10.0
+- **javadoc-warmup**:
+  - avoid failure on missing module version
+
+### Refactor
+
+- apply same-repo action references (`$/` syntax)
+- explicitly declare workflow permissions
+- refine `javadoc-warmup` workflow
+- revise third-party actions
+
 ## v2.0.0 (2026-12-07)
 
 ### BREAKING CHANGE
