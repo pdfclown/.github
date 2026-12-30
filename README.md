@@ -17,7 +17,7 @@ This repository is for internal use by pdfClown.org projects only.
 ## Dependencies
 
 - [Shared CI workflows](.github/workflows):
-  - pdfclown-common 0.9.0
+  - pdfclown-common 0.10.0
 
 ## License
 

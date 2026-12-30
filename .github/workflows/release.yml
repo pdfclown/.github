@@ -74,7 +74,7 @@ jobs:
           #       they have to be explicitly installed before executing the release (they cannot be
           #       included in the automated release process because of cyclic reference issues).
           if [ -d pdfclown-common-build ]; then
-            ./mvnw install -Pfast+ -DskipLint --batch-mode --errors
+            ./mvnw install -Praw -DskipLint --batch-mode --errors
           fi
 
       - name: Configure SCM
