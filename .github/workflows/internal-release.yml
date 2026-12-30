@@ -1,0 +1,36 @@
+#
+# On demand, creates the provided release version.
+#
+# Maintainers' post-activities:
+# 1. the RELEASE BRANCH is automatically created to include release preparation commits: verify and
+#    merge it to `main`, and finally discard it.
+#
+# NOTE: Since this project is internal:
+# - no artifact is published
+# - no GitHub Release draft is created
+#
+name: Release (self)
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: '(SemVer2) Version to release'
+        type: string
+        required: true
+      scm_startpoint:
+        description: 'Release branch start point (by default, main HEAD)'
+        type: string
+        required: false
+
+jobs:
+  release:
+    uses: ./.github/workflows/release.yml
+    permissions:
+      contents: write
+    with:
+      repo_title: 'pdfClown .github'
+      revision: ${{ inputs.revision }}
+      scm_startpoint: ${{ inputs.scm_startpoint }}
+      github_release: false
+    secrets: inherit

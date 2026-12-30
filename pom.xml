@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SPDX-FileCopyrightText: 2025-2026 Stefano Chizzolini and contributors
+
+  SPDX-License-Identifier: MIT
+-->
+<project
+    xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.pdfclown</groupId>
+    <artifactId>pdfclown-common-base</artifactId>
+    <version>0.12.0</version>
+  </parent>
+
+  <artifactId>pdfclown.github</artifactId>
+  <version>${revision}</version>
+  <packaging>pom</packaging>
+
+  <name>${project.artifactId}</name>
+  <description>Shared configuration for pdfClown.org projects.</description>
+  <url>${projectRootUrl}</url>
+  <inceptionYear>2025</inceptionYear>
+
+  <developers>
+    <developer>
+      <id>stechio</id>
+      <name>Stefano Chizzolini</name>
+      <url>https://stefanochizzolini.it</url>
+      <roles>
+        <role>architect</role>
+        <role>developer</role>
+      </roles>
+    </developer>
+  </developers>
+
+  <properties>
+    <!--
+      OVERRIDDEN PROPERTIES
+    -->
+    <build.jdk>21</build.jdk>
+    <copyrightHolder>Stefano Chizzolini and contributors</copyrightHolder>
+    <projectUrlBasePath>github.com/pdfclown/.github</projectUrlBasePath>
+  </properties>
+</project>
