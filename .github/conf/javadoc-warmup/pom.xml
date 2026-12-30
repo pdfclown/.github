@@ -131,10 +131,11 @@ new WebClient(BrowserVersion.FIREFOX).withCloseable { client ->
       throw new IllegalStateException("Request FAILED: HTTP ${failed.statusCode}")
   }
 
-  projectInfo.modules().each { module ->
+  def modules = projectInfo.modules()
+  modules.eachWithIndex { module, index ->
     def url = "${host}/versions/${projectInfo.groupId()}/${module}"
 
-    log.info("> Warming up ${module} module at ${url}...")
+    log.info("${index + 1}/${modules.size()}> Warming up ${module} module at ${url}...")
 
     // 1. Open the page!
     def page = load(url)
