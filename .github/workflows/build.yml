@@ -141,6 +141,17 @@ jobs:
               $lenient_lint_option \
               --batch-mode --errors
 
+      - name: Upload test output
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-output-java-${{ matrix.java }}
+          path: |
+            **/target/test-output/
+            **/target/test-logs/
+          if-no-files-found: warn
+          retention-days: 14
+
   submit-dependency-snapshot:
     name: Submit Dependency Snapshot
     runs-on: ubuntu-latest
